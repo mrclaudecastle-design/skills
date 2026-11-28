@@ -45,7 +45,7 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=120)
     ap.add_argument("--threads", type=int, default=os.cpu_count())
     ap.add_argument("--only", default="", help="comma-separated call names to play (default: all 12)")
-    ap.add_argument("--rules", action="store_true", help="add P4K's three short rules after the shop card (trial)")
+    ap.add_argument("--rules", choices=["none", "three", "two"], default="none", help="trial: P4K's rules after the shop card (three, or two = without rule 3)")
     ap.add_argument("--set", choices=["main", "more"], default="main", help="main = the 12 scored calls; more = 12 unseen ones")
     args = ap.parse_args()
 
@@ -57,7 +57,10 @@ def main():
     from llama_cpp import Llama
     card = ShopCard.load(args.card)
     system = card.instructions() + "\n- Free spots in the diary: " + "; ".join(f"{d} {t}" for d, t in DIARY) + ". Offer only these."
-    if args.rules:
+    if args.rules == "two":
+        system += ("\nRules: 1. Reply in one or two short sentences, 20 words or fewer, unless you are reading details back. "
+                   "2. When the caller gives a name, phone number, address, date or time, repeat it back exactly, first, before anything else.")
+    elif args.rules == "three":
         system += ("\nRules: 1. Reply in one or two short sentences, 20 words or fewer, unless you are reading details back. "
                    "2. When the caller gives a name, phone number, address, date or time, repeat it back exactly, first, before anything else. "
                    "3. Only state facts that are written on the shop card. If the caller asks for anything not on the card (a price, a person, a day, a promise), "
